@@ -92,13 +92,14 @@ jobs:
           maven-version: ${{ inputs.maven-version }}
 
       - name: Verify pom.xml revision matches release tag
+        env:
+          TAG_NAME: ${{ github.event.release.tag_name }}
         run: |
-          TAG="${{ github.event.release.tag_name }}"
           REVISION=$(mvn help:evaluate -Dexpression=revision -q -DforceStdout)
-          echo "Tag:      $TAG"
+          echo "Tag:      $TAG_NAME"
           echo "Revision: $REVISION"
-          if [ "$TAG" != "$REVISION" ]; then
-            echo "::error::Release tag '$TAG' does not match pom.xml <revision> '$REVISION'. Open a 'Prep release' PR to bump the version before tagging."
+          if [ "$TAG_NAME" != "$REVISION" ]; then
+            echo "::error::Release tag '$TAG_NAME' does not match pom.xml <revision> '$REVISION'. Open a 'Prep release' PR to bump the version before tagging."
             exit 1
           fi
         shell: bash
