@@ -35,14 +35,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Initialize CodeQL
-        uses: github/codeql-action/init@ed410739ba306e4ebe5e123421a6bd694e494a2b # v4
+      - name: CodeQL Analysis
+        uses: ./actions/scan-with-codeql
         with:
-          languages: actions
-          build-mode: none
+          language: actions
           queries: security-extended
-
-      - name: Analyze
-        uses: github/codeql-action/analyze@ed410739ba306e4ebe5e123421a6bd694e494a2b # v4
-        with:
-          category: /language:actions
