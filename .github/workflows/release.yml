@@ -36,6 +36,11 @@ on:
         required: false
         default: 'deploy-release'
         type: string
+      deploy-maven-extra-args:
+        description: Additional Maven arguments for deployment.
+        required: false
+        default: ''
+        type: string
     secrets:
       # This secret must be configured as a repository secret, this is visible at call-time
       # so we set required: true
@@ -175,3 +180,4 @@ jobs:
           java-version: ${{ inputs.java-version }}
           maven-version: ${{ inputs.maven-version }}
           maven-profiles: ${{ inputs.deploy-maven-profiles }}
+          maven-extra-args: ${{ inputs.deploy-maven-extra-args }}
