@@ -67,8 +67,8 @@ Runs GitHub CodeQL security analysis.
 
 | Input | Required | Default | Description |
 |-------|----------|---------|-------------|
-| `java-version` | yes | - | Java version |
-| `maven-version` | yes | - | Maven version |
+| `java-version` | for `java-kotlin` | - | Java version |
+| `maven-version` | for `java-kotlin` | - | Maven version |
 | `language` | yes | - | `java-kotlin` or `actions` |
 | `queries` | no | `''` | Query suite (e.g. `security-extended`) |
 | `cds-dk-version` | no | `9.9.1` | `@sap/cds-dk` version |
