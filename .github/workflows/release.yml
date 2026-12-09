@@ -118,7 +118,7 @@ jobs:
           ref: ${{ github.event.release.tag_name }}
 
       - name: Scan With Black Duck
-        uses: cap-java/.github/actions/scan-with-blackduck@main
+        uses: cap-java/.github/actions/scan-with-blackduck@cdb02625a37717e353b73580c15cb6985add1d87 #main
         with:
           blackduck_token: ${{ secrets.BLACK_DUCK_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -143,7 +143,7 @@ jobs:
           ref: ${{ github.event.release.tag_name }}
 
       - name: Build
-        uses: cap-java/.github/actions/build@main
+        uses: cap-java/.github/actions/build@cdb02625a37717e353b73580c15cb6985add1d87 #main
         with:
           java-version: ${{ inputs.java-version }}
           maven-version: ${{ inputs.maven-version }}
@@ -164,7 +164,7 @@ jobs:
           ref: ${{ github.event.release.tag_name }}
 
       - name: Deploy
-        uses: cap-java/.github/actions/deploy-release@main
+        uses: cap-java/.github/actions/deploy-release@cdb02625a37717e353b73580c15cb6985add1d87 #main
         with:
           user: ${{ secrets.CENTRAL_REPOSITORY_USER }}
           password: ${{ secrets.CENTRAL_REPOSITORY_PASS }}
