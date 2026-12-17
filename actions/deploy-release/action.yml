@@ -36,7 +36,7 @@ inputs:
     required: false
     default: 'deploy-release'
   maven-extra-args:
-    description: Extra Maven arguments appended to the deploy command.
+    description: Extra Maven arguments prepended via MAVEN_ARGS (requires Maven 3.9.0+).
     required: false
     default: ''
 
@@ -59,8 +59,10 @@ runs:
         maven-version: ${{ inputs.maven-version }}
 
     - name: Install @sap/cds-dk
-      run: npm i -g @sap/cds-dk@${{ inputs.cds-dk-version }}
+      run: npm i -g "@sap/cds-dk@$CDS_DK_VERSION"
       shell: bash
+      env:
+        CDS_DK_VERSION: ${{ inputs.cds-dk-version }}
 
     - name: Import GPG Key
       run: |
@@ -78,10 +80,11 @@ runs:
         -Dcds.install-node.skip
         -Dgpg.passphrase="$GPG_PASSPHRASE"
         -Dgpg.keyname="$GPG_PUB_KEY"
-        clean deploy -P ${{ inputs.maven-profiles }}
-        ${{ inputs.maven-extra-args }}
+        clean deploy -P "$MAVEN_PROFILES"
       shell: bash
       env:
+        MAVEN_ARGS: ${{ inputs.maven-extra-args }}
+        MAVEN_PROFILES: ${{ inputs.maven-profiles }}
         MAVEN_CENTRAL_USER: ${{ inputs.user }}
         MAVEN_CENTRAL_PASSWORD: ${{ inputs.password }}
         GPG_PASSPHRASE: ${{ inputs.gpg-passphrase }}
