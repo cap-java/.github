@@ -21,7 +21,7 @@ class CodeQLActionTest(unittest.TestCase):
 
     def test_workflow_uses_local_action(self):
         workflow = yaml.safe_load(
-            (ROOT / ".github/workflows/checks.yml").read_text()
+            (ROOT / ".github/workflows/codeql.yml").read_text()
         )
         steps = workflow["jobs"]["codeql"]["steps"]
         self.assertEqual(steps[-1]["uses"], "./actions/scan-with-codeql")

@@ -74,6 +74,10 @@ Runs GitHub CodeQL security analysis.
 | `cds-dk-version` | no | `9.9.1` | `@sap/cds-dk` version |
 | `build-command` | no | `mvn clean compile -B -ntp -Dcds.install-node.skip` | Maven compile command |
 
+`actions` analyzes workflow YAML and `action.yml`/`action.yaml` metadata, including composite actions. It uses build mode `none` and needs no Java or Maven setup. `java-kotlin` uses a manual Java build and requires both Java and Maven versions.
+
+This security analysis complements workflow linting; it does not replace it.
+
 ### `actions/scan-with-sonar`
 
 Builds the project with coverage and runs a SonarQube scan.
@@ -115,6 +119,58 @@ jobs:
   my-job:
     uses: cap-java/.github/.github/workflows/<workflow>.yml@main
 ```
+
+### `.github/workflows/workflow-lint.yml`
+
+Runs actionlint against the calling repository's `.github/workflows/*.yml` and `*.yaml` files, without building Java or running project scripts. The actionlint release is version-pinned and its archive checksum is verified before execution. Repository actionlint configuration is honored; ShellCheck on the GitHub-hosted runner checks embedded shell scripts.
+
+**Caller example** (add to each repository that should be checked):
+
+```yaml
+name: Workflow lint
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lint:
+    uses: cap-java/.github/.github/workflows/workflow-lint.yml@main
+```
+
+Use an approved shared-workflow revision according to the calling repository's reference policy. No secrets or write permissions are needed. Do not use `pull_request_target` to lint candidate changes.
+
+### Actions security scanning
+
+This repository runs Actions-only CodeQL scanning in `.github/workflows/codeql.yml` on pushes to `main`, pull requests, manual dispatches, and a weekly schedule. Regression tests run separately in `checks.yml`, which also calls the reusable lint workflow.
+
+For other `cap-java` repositories with advanced Java CodeQL setup, add an independent Actions job to the existing CodeQL workflow. Keep its push, pull-request, and scheduled triggers; do not make this job depend on the Java build:
+
+```yaml
+jobs:
+  # Keep the existing Java analysis job alongside this job.
+  actions:
+    name: CodeQL (Actions)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: cap-java/.github/actions/scan-with-codeql@main
+        with:
+          language: actions
+          queries: security-extended
+```
+
+For private repositories, also grant `actions: read` as required by CodeQL. Repositories using CodeQL default setup should instead verify that GitHub Actions is enabled as an analyzed language; do not add an advanced CodeQL workflow alongside default setup.
+
+Neither the reusable lint workflow nor this repository's CodeQL scan automatically checks the whole organization. Each repository needs a lint caller and its own Actions CodeQL setup. After adoption, verify successful lint and Actions analysis runs, then configure required checks or code-scanning rules as appropriate. Java/JavaScript application scanning is separate from Actions analysis.
 
 ### `.github/workflows/issue.yml`
 
