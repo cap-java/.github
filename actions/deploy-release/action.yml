@@ -49,6 +49,7 @@ runs:
         distribution: sapmachine
         java-version: ${{ inputs.java-version }}
         cache: maven
+        problem-matcher: true
         server-id: central
         server-username: MAVEN_CENTRAL_USER
         server-password: MAVEN_CENTRAL_PASSWORD
